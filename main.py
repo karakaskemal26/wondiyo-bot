@@ -150,7 +150,9 @@ def git_push(today_str, label="tahminler"):
         print(f"[ERROR] oddsy-data klasoru bulunamadi: {ODDSY_DATA_DIR}")
         return False
     try:
-        _git(['git', 'add', 'data/'], cwd=ODDSY_DATA_DIR, check=True)
+        # data/: tercihler, surprizler vb.  iddaa/gunluk/: Yapay Zeka Analiz
+        # iddaa bulteni (GitHub sunuculari Mackolik'e erisemedigi icin burada)
+        _git(['git', 'add', 'data/', 'iddaa/gunluk/'], cwd=ODDSY_DATA_DIR, check=True)
         diff = _git(['git', 'diff', '--staged', '--quiet'], cwd=ODDSY_DATA_DIR)
         if diff.returncode != 0:
             _git(['git', 'commit', '-m', f'chore: update {label} {today_str}'],
@@ -207,7 +209,7 @@ def main():
     # Boylece clean.py ve filter_bot.py calisirken yerel repo guncel olur.
     # Eger pull sonraya birakilirsa, filter_bot basarisiz olunca git pull
     # eski dosyalari remote'dan geri getirir ve diff 0 cikar -> push olmaz.
-    print_header("0/9: VERI DEPOSUNU ESITLE (pipeline oncesi)")
+    print_header("0/12: VERI DEPOSUNU ESITLE (pipeline oncesi)")
     if SESSIZ:
         print(f"  {'VERI DEPOSU ESITLENIYOR...':<42}", end="", flush=True)
 
@@ -257,18 +259,21 @@ def main():
     # uretir ya da clean.py sitedeki veriyi silip yerine yenisini koyamaz).
     steps = [
         # --- ONCE: Sitedeki mevcut maclari sonuclandir ---
-        ("1/9: MAC SONUCLARI GUNCELLE",       "update_results.py",     BASE_DIR,                          ["--no-push"], False),
+        ("1/12: MAC SONUCLARI GUNCELLE",       "update_results.py",     BASE_DIR,                          ["--no-push"], False),
         # --- SONRA: Yeni gunun maclarini cek ve yukle ---
-        ("2/9: ORAN DUSEN MACLAR",            "dropping_odds_bot.py",  BASE_DIR,                          None,          False),
-        ("3/9: SOFASCORE VERILERI",           "bet365data.py",         os.path.join(BASE_DIR, "sofa"),    None,          True),
-        ("4/9: EKSIK LOGOLARI INDIR",         "logo_downloader.py",    BASE_DIR,                          None,          False),
-        ("5/9: MACKOLIK VERILERI",            "guncel_bulten.py",      BASE_DIR,                          None,          True),
-        ("6/9: VERILERI BIRLESTIR",           "match_merger_bot.py",   os.path.join(BASE_DIR, "merged"),  None,          True),
-        ("7/9: ESKI VERILERI TEMIZLE",        "clean.py",              BASE_DIR,                          None,          True),
-        ("8/9: PENDING TAHMINLERI TEMIZLE",   "clear_predictions.py",  BASE_DIR,                          None,          False),
-        ("9/9: FILTRELE + JSON KAYDET",       "filter_bot.py",         BASE_DIR,                          None,          True),
+        ("2/12: ORAN DUSEN MACLAR",            "dropping_odds_bot.py",  BASE_DIR,                          None,          False),
+        ("3/12: SOFASCORE VERILERI",           "bet365data.py",         os.path.join(BASE_DIR, "sofa"),    None,          True),
+        ("4/12: EKSIK LOGOLARI INDIR",         "logo_downloader.py",    BASE_DIR,                          None,          False),
+        ("5/12: MACKOLIK VERILERI",            "guncel_bulten.py",      BASE_DIR,                          None,          True),
+        ("6/12: VERILERI BIRLESTIR",           "match_merger_bot.py",   os.path.join(BASE_DIR, "merged"),  None,          True),
+        ("7/12: ESKI VERILERI TEMIZLE",        "clean.py",              BASE_DIR,                          None,          True),
+        ("8/12: PENDING TAHMINLERI TEMIZLE",   "clear_predictions.py",  BASE_DIR,                          None,          False),
+        ("9/12: FILTRELE + JSON KAYDET",       "filter_bot.py",         BASE_DIR,                          None,          True),
+        # --- Yapay Zeka Analiz: iddaa gunluk bulteni -> iddaa/gunluk/gunlukmaclar.json
+        ("10/12: IDDAA BULTENI CEK",          "iddaa_cek.py",          os.path.join(ODDSY_DATA_DIR, "otomasyon"), None, False),
+        ("11/12: IDDAA BULTENI JSON",         "excel_to_json_ci.py",   os.path.join(ODDSY_DATA_DIR, "otomasyon"), ["iddaa"], False),
         # --- Ana sayfa 'Gunun One Cikanlari' (surprizler) -> data/oneCikanlar.json
-        ("10/10: GUNUN ONE CIKANLARI",        "one_cikanlar.py",       os.path.join(ODDSY_DATA_DIR, "otomasyon"), None, False),
+        ("12/12: GUNUN ONE CIKANLARI",        "one_cikanlar.py",       os.path.join(ODDSY_DATA_DIR, "otomasyon"), None, False),
     ]
 
     results = []
