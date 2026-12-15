@@ -267,6 +267,8 @@ def main():
         ("7/9: ESKI VERILERI TEMIZLE",        "clean.py",              BASE_DIR,                          None,          True),
         ("8/9: PENDING TAHMINLERI TEMIZLE",   "clear_predictions.py",  BASE_DIR,                          None,          False),
         ("9/9: FILTRELE + JSON KAYDET",       "filter_bot.py",         BASE_DIR,                          None,          True),
+        # --- Ana sayfa 'Gunun One Cikanlari' (surprizler) -> data/oneCikanlar.json
+        ("10/10: GUNUN ONE CIKANLARI",        "one_cikanlar.py",       os.path.join(ODDSY_DATA_DIR, "otomasyon"), None, False),
     ]
 
     results = []
